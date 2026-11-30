@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { Award, Building2, Leaf, Lock, Sprout, Target } from 'lucide-react';
+import { Building2, Leaf, Lock, Sprout } from 'lucide-react';
 import { serviceClient } from '@/lib/supabase-server';
+import { getContent } from '@/lib/content';
+import type { AgriFactsContent, LeadershipContent } from '@/lib/types';
 import { HeroCarousel } from '@/components/public/HeroCarousel';
 import { EnquiryForm } from '@/components/public/EnquiryForm';
 
@@ -24,14 +26,12 @@ async function getCatalogue(): Promise<PublicProduct[]> {
   }
 }
 
-const LEADERS = [
-  { icon: Building2, role: 'Managing Director', blurb: 'Steering Akshat Fertilizers’ vision of accessible, high-quality crop nutrition for every farmer.' },
-  { icon: Target, role: 'Director — Operations', blurb: 'Overseeing manufacturing, quality control and nationwide dealer distribution.' },
-  { icon: Award, role: 'Director — Sales & Agronomy', blurb: 'Leading field support, dealer partnerships and on-ground agronomy guidance.' },
-];
-
 export default async function Home() {
-  const products = await getCatalogue();
+  const [products, content] = await Promise.all([getCatalogue(), getContent(['leadership', 'agri_facts'])]);
+  const leadership = content.leadership as LeadershipContent;
+  const agri = content.agri_facts as AgriFactsContent;
+  const members = leadership.members ?? [];
+  const facts = agri.facts ?? [];
   const cats = Array.from(new Set(products.map((p) => p.category ?? 'Other')));
   const firstLine = (d: string | null) => (d ?? '').split('\n')[0].slice(0, 120);
 
@@ -58,19 +58,45 @@ export default async function Home() {
       {/* Leadership / Directors */}
       <section className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         <div className="text-center">
-          <h2 className="text-3xl font-black tracking-tight text-gray-900">Our Leadership</h2>
-          <p className="mx-auto mt-1 max-w-2xl font-medium text-gray-500">The directors driving Akshat Fertilizers’ commitment to quality crop nutrition and dependable dealer partnerships.</p>
+          <h2 className="text-3xl font-black tracking-tight text-gray-900">{leadership.heading ?? 'Our Leadership'}</h2>
+          {leadership.subheading && <p className="mx-auto mt-1 max-w-2xl font-medium text-gray-500">{leadership.subheading}</p>}
         </div>
         <div className="mt-8 grid gap-6 sm:grid-cols-3">
-          {LEADERS.map(({ icon: Icon, role, blurb }) => (
-            <div key={role} className="card p-6 text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white"><Icon className="h-6 w-6" /></div>
-              <p className="font-black text-gray-900">{role}</p>
-              <p className="mt-2 text-sm text-gray-500">{blurb}</p>
+          {members.map((m, i) => (
+            <div key={i} className="card p-6 text-center">
+              {m.photo_url ? (
+                <img src={m.photo_url} alt={m.name ?? ''} className="mx-auto mb-3 h-16 w-16 rounded-2xl object-cover" />
+              ) : (
+                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white"><Building2 className="h-6 w-6" /></div>
+              )}
+              <p className="font-black text-gray-900">{m.title || m.name}</p>
+              {m.bio && <p className="mt-2 text-sm text-gray-500">{m.bio}</p>}
             </div>
           ))}
         </div>
+        <div className="mt-6 text-center"><Link href="/about" className="text-sm font-black text-brand-700 hover:underline">More about Akshat →</Link></div>
       </section>
+
+      {/* Agricultural facts band */}
+      {facts.length > 0 && (
+        <section className="bg-brand-50/60">
+          <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-black tracking-tight text-gray-900">{agri.heading ?? 'Indian agriculture at a glance'}</h2>
+              {agri.subheading && <p className="mx-auto mt-1 max-w-2xl font-medium text-gray-500">{agri.subheading}</p>}
+            </div>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              {facts.map((f, i) => (
+                <div key={i} className="card p-6 text-center">
+                  <p className="text-3xl font-black text-brand-700">{f.stat}</p>
+                  <p className="mt-1 text-sm font-medium text-gray-600">{f.label}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 text-center"><Link href="/knowledge" className="text-sm font-black text-brand-700 hover:underline">Explore crop knowledge →</Link></div>
+          </div>
+        </section>
+      )}
 
       {/* Catalogue — prices hidden */}
       <section id="products" className="scroll-mt-24 bg-white py-12">

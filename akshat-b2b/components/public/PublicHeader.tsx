@@ -9,7 +9,9 @@ import { OFFICIAL_PHONE_DISPLAY, telLink } from '@/lib/whatsapp';
 /** Public-site nav links. Anchors resolve on the home page; cross-page links work from anywhere. */
 const NAV = [
   { label: 'Home', href: '/' },
-  { label: 'Products', href: '/#products' },
+  { label: 'About', href: '/about' },
+  { label: 'Products', href: '/products' },
+  { label: 'Knowledge', href: '/knowledge' },
   { label: 'Contact', href: '/#contact' },
 ];
 

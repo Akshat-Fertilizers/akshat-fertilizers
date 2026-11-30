@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { IndianRupee, LayoutDashboard, LogOut, PackageSearch, Shield, Sprout, Truck, Users } from 'lucide-react';
+import { FileText, IndianRupee, LayoutDashboard, LogOut, PackageSearch, Shield, Sprout, Truck, Users } from 'lucide-react';
 import { useProfile } from '@/lib/hooks/useProfile';
 import { cn } from '@/lib/utils';
 import { STAFF_TIER_LABEL, effectiveStaffTier, staffCan } from '@/lib/business';
@@ -12,12 +12,14 @@ import { CustomersTab } from '@/components/admin/CustomersTab';
 import { CatalogueTab } from '@/components/admin/CatalogueTab';
 import { OrdersTab } from '@/components/admin/OrdersTab';
 import { FinanceTab } from '@/components/admin/FinanceTab';
+import { ContentTab } from '@/components/admin/ContentTab';
 import { TeamTab } from '@/components/admin/TeamTab';
 
 const TABS = [
   { id: 'overview', area: null, label: 'Overview', icon: LayoutDashboard },
   { id: 'customers', area: 'customers', label: 'Customers & KYC', icon: Users },
   { id: 'catalogue', area: 'catalog', label: 'Products & Pricing', icon: PackageSearch },
+  { id: 'content', area: 'catalog', label: 'Website Content', icon: FileText },
   { id: 'orders', area: 'operations', label: 'Orders', icon: Truck },
   { id: 'finance', area: 'finance', label: 'Payments & Credit', icon: IndianRupee },
   { id: 'team', area: 'team', label: 'Staff & Roles', icon: Shield },
@@ -75,6 +77,7 @@ export default function AdminDashboardPage() {
           {tab === 'overview' && <OverviewTab />}
           {tab === 'customers' && <CustomersTab />}
           {tab === 'catalogue' && <CatalogueTab />}
+          {tab === 'content' && <ContentTab />}
           {tab === 'orders' && <OrdersTab />}
           {tab === 'finance' && <FinanceTab />}
           {tab === 'team' && <TeamTab meId={profile.id} />}
