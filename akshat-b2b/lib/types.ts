@@ -58,6 +58,26 @@ export interface DiscountSlab {
   is_active: boolean;
 }
 
+/** A per-state price override for one product (null column → falls back to the base price). */
+export interface ProductStatePrice {
+  id: string;
+  product_id: string;
+  state: string;
+  dealer_price: number | null;
+  farmer_price: number | null;
+  created_at?: string;
+}
+
+/** A per-state transport charge (added as freight), with separate dealer & farmer rates. */
+export interface TransportCharge {
+  id: string;
+  state: string;
+  dealer_amount: number;
+  farmer_amount: number;
+  is_active: boolean;
+  created_at?: string;
+}
+
 export interface OrderItem {
   id: string;
   order_id: string;
@@ -83,6 +103,8 @@ export interface Order {
   amount_paid: number;
   due_date: string | null;
   overdue_interest: number;
+  freight: number;
+  transport_state: string | null;
   created_at: string;
   order_items?: OrderItem[];
   buyer?: Pick<Profile, 'full_name' | 'entity_name' | 'mobile' | 'whatsapp' | 'email' | 'role' | 'state' | 'city'> | null;

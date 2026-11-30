@@ -19,10 +19,11 @@ export interface CartLine {
   price: number;
 }
 
-/** Cart totals for a DEALER (slab/custom discount, ₹50k gate) or FARMER (advance, no discount). */
+/** Cart totals for a DEALER (slab/custom discount, ₹50k gate) or FARMER (advance, no discount).
+ *  `freight` is the customer's state-based transport charge, added after discount. */
 export function computeCart(
   lines: CartLine[],
-  opts: { role: 'DEALER' | 'FARMER'; slabs: DiscountSlab[]; customPct?: number | null },
+  opts: { role: 'DEALER' | 'FARMER'; slabs: DiscountSlab[]; customPct?: number | null; freight?: number | null },
 ) {
   const subtotal = round2(lines.reduce((s, l) => s + round2(l.quantity * l.price), 0));
   const meetsMin = subtotal >= MIN_ORDER_VALUE;
@@ -31,11 +32,13 @@ export function computeCart(
     discountPct = opts.customPct != null ? Number(opts.customPct) : discountPctForSubtotal(opts.slabs, subtotal);
   }
   const discount = round2((subtotal * discountPct) / 100);
+  const freight = round2(Number(opts.freight ?? 0));
   return {
     subtotal,
     discountPct,
     discount,
-    final: round2(subtotal - discount),
+    freight,
+    final: round2(subtotal - discount + freight),
     meetsMin,
     shortfall: Math.max(0, round2(MIN_ORDER_VALUE - subtotal)),
   };

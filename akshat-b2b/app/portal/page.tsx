@@ -19,6 +19,7 @@ export default function PortalPage() {
   const [catalogue, setCatalogue] = useState<CatalogItem[]>([]);
   const [slabs, setSlabs] = useState<DiscountSlab[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [freight, setFreight] = useState(0);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,14 +37,16 @@ export default function PortalPage() {
   const refresh = useCallback(async () => {
     if (!profile || profile.status !== 'APPROVED') return;
     const sb = supabaseBrowser();
-    const [c, s, o] = await Promise.all([
+    const [c, s, o, t] = await Promise.all([
       sb.rpc('my_catalog'),
       sb.from('discount_slabs').select('*').eq('is_active', true),
       sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }),
+      sb.rpc('my_transport_charge'),
     ]);
     setCatalogue((c.data as CatalogItem[]) ?? []);
     setSlabs((s.data as DiscountSlab[]) ?? []);
     setOrders((o.data as Order[]) ?? []);
+    setFreight(Number(t.data ?? 0));
   }, [profile]);
 
   useEffect(() => {
@@ -57,7 +60,7 @@ export default function PortalPage() {
   });
 
   const cartLines = useMemo(() => catalogue.filter((p) => cart[p.id]).map((p) => ({ product: p, quantity: cart[p.id], price: Number(p.price ?? 0) })), [catalogue, cart]);
-  const totals = useMemo(() => computeCart(cartLines.map((l) => ({ quantity: l.quantity, price: l.price })), { role: isDealer ? 'DEALER' : 'FARMER', slabs, customPct: profile?.custom_discount_pct }), [cartLines, isDealer, slabs, profile]);
+  const totals = useMemo(() => computeCart(cartLines.map((l) => ({ quantity: l.quantity, price: l.price })), { role: isDealer ? 'DEALER' : 'FARMER', slabs, customPct: profile?.custom_discount_pct, freight }), [cartLines, isDealer, slabs, profile, freight]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? catalogue.filter((p) => `${p.name} ${p.category ?? ''}`.toLowerCase().includes(q)) : catalogue;
@@ -167,6 +170,7 @@ export default function PortalPage() {
                   <dl className="mt-3 space-y-1 text-sm">
                     <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd className="font-bold">{formatINR(totals.subtotal)}</dd></div>
                     {isDealer && totals.discount > 0 && <div className="flex justify-between text-brand-700"><dt>Discount ({totals.discountPct}%)</dt><dd className="font-bold">−{formatINR(totals.discount)}</dd></div>}
+                    {totals.freight > 0 && <div className="flex justify-between text-gray-600"><dt>Transport{profile?.state ? ` (${profile.state})` : ''}</dt><dd className="font-bold">+{formatINR(totals.freight)}</dd></div>}
                     <div className="flex justify-between border-t border-gray-100 pt-1 text-base font-black"><dt>Total</dt><dd>{formatINR(totals.final)}</dd></div>
                   </dl>
                   {isDealer && !totals.meetsMin && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">₹{(MIN_ORDER_VALUE - totals.subtotal).toLocaleString('en-IN')} more to reach the ₹50,000 minimum.</p>}
@@ -180,7 +184,7 @@ export default function PortalPage() {
           <div className="card overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50"><tr>
-                <th className="th">Order</th><th className="th">Date</th><th className="th">Items</th><th className="th text-right">Subtotal</th><th className="th text-right">Discount</th>
+                <th className="th">Order</th><th className="th">Date</th><th className="th">Items</th><th className="th text-right">Subtotal</th><th className="th text-right">Discount</th><th className="th text-right">Transport</th>
                 <th className="th text-right">Final</th><th className="th">Status</th><th className="th">Payment</th><th className="th text-right">Paid</th><th className="th text-right">Outstanding</th>{isDealer && <th className="th">Due</th>}
               </tr></thead>
               <tbody className="divide-y divide-gray-100">
@@ -193,6 +197,7 @@ export default function PortalPage() {
                       <td className="td text-xs">{(o.order_items ?? []).map((i) => `${i.product_name} ×${i.quantity}`).join(', ')}</td>
                       <td className="td text-right">{formatINR(o.subtotal)}</td>
                       <td className="td text-right">{Number(o.discount_amount) > 0 ? '−' + formatINR(o.discount_amount) : '—'}</td>
+                      <td className="td text-right">{Number(o.freight) > 0 ? '+' + formatINR(o.freight) : '—'}</td>
                       <td className="td text-right font-black">{formatINR(o.final_amount)}</td>
                       <td className="td"><Badge tone={STATUS_TONE[o.order_status]}>{prettyStatus(o.order_status)}</Badge></td>
                       <td className="td"><Badge tone={STATUS_TONE[o.payment_status]}>{o.payment_status}</Badge></td>

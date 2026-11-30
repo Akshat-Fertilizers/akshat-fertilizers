@@ -1,26 +1,30 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Calculator, HandCoins, IndianRupee, Percent, Save } from 'lucide-react';
+import { Calculator, HandCoins, IndianRupee, Percent, Save, Trash2, Truck } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase';
 import { apiFetch } from '@/lib/api';
-import type { DiscountSlab, Order } from '@/lib/types';
+import type { DiscountSlab, Order, TransportCharge } from '@/lib/types';
+import { INDIAN_STATES } from '@/lib/states';
 import { formatDate, formatINR } from '@/lib/utils';
 import { Alert, Badge, Empty, Metric, Spinner, STATUS_TONE } from '@/components/ui';
 
 export function FinanceTab() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [slabs, setSlabs] = useState<DiscountSlab[]>([]);
+  const [transport, setTransport] = useState<TransportCharge[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: 'red' | 'green'; text: string } | null>(null);
 
   const load = useCallback(async () => {
     const sb = supabaseBrowser();
-    const [o, s] = await Promise.all([
+    const [o, s, t] = await Promise.all([
       sb.from('orders').select('*, buyer:profiles!orders_user_id_fkey(entity_name, full_name)').neq('payment_status', 'PAID').neq('order_status', 'CANCELLED').order('created_at'),
       sb.from('discount_slabs').select('*').order('min_amount'),
+      sb.from('transport_charges').select('*').order('state'),
     ]);
     setOrders((o.data as Order[]) ?? []);
     setSlabs((s.data as DiscountSlab[]) ?? []);
+    setTransport((t.data as TransportCharge[]) ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -52,6 +56,18 @@ export function FinanceTab() {
   async function saveSlab(s: DiscountSlab, patch: Partial<DiscountSlab>) {
     const row = { ...s, ...patch };
     await act('slab' + s.id, () => apiFetch('/api/admin/discounts', { method: 'POST', json: { action: 'UPSERT_SLAB', id: s.id, min_amount: row.min_amount, max_amount: row.max_amount, discount_pct: row.discount_pct, is_active: row.is_active } }), 'Slab saved');
+  }
+
+  async function saveTransport(t: TransportCharge, patch: Partial<TransportCharge>) {
+    const row = { ...t, ...patch };
+    await act('tc' + (t.id || row.state), () => apiFetch('/api/admin/transport', { method: 'POST', json: { action: 'UPSERT', state: row.state, dealer_amount: row.dealer_amount, farmer_amount: row.farmer_amount, is_active: row.is_active } }), `Transport saved for ${row.state}`);
+  }
+  async function addTransportState(state: string) {
+    if (!state || transport.some((t) => t.state === state)) return;
+    await act('tc-add', () => apiFetch('/api/admin/transport', { method: 'POST', json: { action: 'UPSERT', state, dealer_amount: 0, farmer_amount: 0, is_active: true } }), `${state} added`);
+  }
+  async function deleteTransport(t: TransportCharge) {
+    await act('tc-del' + t.id, () => apiFetch('/api/admin/transport', { method: 'POST', json: { action: 'DELETE', id: t.id } }), `${t.state} removed`);
   }
 
   return (
@@ -114,6 +130,39 @@ export function FinanceTab() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="card overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-5 py-3">
+          <h2 className="flex items-center gap-2 font-black"><Truck className="h-4 w-4 text-brand-600" /> State-wise transport charges</h2>
+          <select
+            className="input ml-auto w-auto py-1.5 text-sm"
+            value=""
+            disabled={busy === 'tc-add'}
+            onChange={(e) => { if (e.target.value) addTransportState(e.target.value); }}
+          >
+            <option value="">+ Add a state…</option>
+            {INDIAN_STATES.filter((s) => !transport.some((t) => t.state === s.name)).map((s) => (
+              <option key={s.code} value={s.name}>{s.name}</option>
+            ))}
+          </select>
+        </div>
+        <p className="px-5 pt-3 text-sm text-gray-500">Freight added to a customer’s order based on their registered state. Set a dealer rate and a farmer rate (₹ per order). Set to 0 or switch off to charge nothing.</p>
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50"><tr><th className="th">State</th><th className="th">Dealer ₹</th><th className="th">Farmer ₹</th><th className="th">Active</th><th className="th"></th></tr></thead>
+          <tbody className="divide-y divide-gray-100">
+            {transport.map((t) => (
+              <tr key={t.id}>
+                <td className="td font-bold">{t.state}</td>
+                <td className="td"><input className="input w-28 px-2 py-1" inputMode="decimal" defaultValue={String(t.dealer_amount)} onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== Number(t.dealer_amount)) saveTransport(t, { dealer_amount: v }); }} /></td>
+                <td className="td"><input className="input w-28 px-2 py-1" inputMode="decimal" defaultValue={String(t.farmer_amount)} onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== Number(t.farmer_amount)) saveTransport(t, { farmer_amount: v }); }} /></td>
+                <td className="td"><input type="checkbox" checked={t.is_active} onChange={(e) => saveTransport(t, { is_active: e.target.checked })} /></td>
+                <td className="td">{busy === 'tc' + (t.id || t.state) ? <Spinner /> : <button title="Remove state" className="text-gray-300 hover:text-red-600" onClick={() => deleteTransport(t)}><Trash2 className="h-4 w-4" /></button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!transport.length && <Empty>No transport charges set. Add a state above — customers in states without a charge pay no freight.</Empty>}
       </div>
     </div>
   );
