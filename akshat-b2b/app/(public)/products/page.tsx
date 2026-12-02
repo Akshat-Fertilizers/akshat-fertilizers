@@ -47,14 +47,14 @@ export default async function ProductsPage() {
                 <h2 className="mb-4 flex items-center gap-2 text-xl font-black text-gray-900"><Leaf className="h-5 w-5 text-brand-600" /> {cat}</h2>
                 <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                   {products.filter((p) => (p.category ?? 'Other') === cat).map((p) => (
-                    <Link key={p.id} href={`/products/${p.id}`} className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                    <Link key={p.id} href={`/products/${p.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg">
                       <div className="relative aspect-square overflow-hidden bg-white">
-                        {p.image_url ? <img src={p.image_url} alt={p.name} className="h-full w-full object-contain p-3" loading="lazy" /> : <div className="flex h-full items-center justify-center bg-brand-50"><Leaf className="h-12 w-12 text-brand-200" /></div>}
+                        {p.image_url ? <img src={p.image_url} alt={p.name} className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105" loading="lazy" /> : <div className="flex h-full items-center justify-center bg-brand-50"><Leaf className="h-12 w-12 text-brand-200" /></div>}
                       </div>
                       <div className="flex flex-1 flex-col border-t border-gray-100 p-4">
                         <h3 className="text-base font-black leading-snug text-gray-900">{p.name}</h3>
                         <p className="mt-1 line-clamp-2 text-sm text-gray-500">{firstLine(p.description)}</p>
-                        <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-black text-brand-700">View details <ArrowRight className="h-3.5 w-3.5" /></span>
+                        <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-black text-brand-700">View details <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
                       </div>
                     </Link>
                   ))}

@@ -1,9 +1,9 @@
 import 'server-only';
 import { serviceClient } from '@/lib/supabase-server';
-import type { AboutContent, AgriFactsContent, ContentKey, KnowledgeContent, LeadershipContent } from '@/lib/types';
+import type { AboutContent, AgriFactsContent, ContentKey, KnowledgeContent, LeadershipContent, StatsContent } from '@/lib/types';
 
 interface SiteContentMap {
-  about: AboutContent; leadership: LeadershipContent; agri_facts: AgriFactsContent; knowledge: KnowledgeContent;
+  about: AboutContent; leadership: LeadershipContent; agri_facts: AgriFactsContent; knowledge: KnowledgeContent; stats: StatsContent;
 }
 
 /** Built-in fallbacks so public pages render even before the content is edited
@@ -41,6 +41,15 @@ export const CONTENT_DEFAULTS: SiteContentMap = {
       { crop: 'Wheat', season: 'Rabi', fertilizers: 'NPK 12:32:16 at sowing; urea top-dressing at tillering and jointing.', notes: 'Balanced phosphorus at sowing supports strong root development.', image_url: null },
       { crop: 'Cotton', season: 'Kharif', fertilizers: 'Water-soluble NPK with micronutrients (zinc, boron) through flowering.', notes: 'Foliar micronutrients during squaring reduce flower drop.', image_url: null },
       { crop: 'Soybean', season: 'Kharif', fertilizers: 'Phosphorus-rich base dose; sulphur and micronutrients for oil content.', notes: 'Seed treatment with bio-stimulants improves early vigour.', image_url: null },
+    ],
+  },
+  stats: {
+    tagline: 'Dependable crop nutrition for dealers and farmers across India.',
+    items: [
+      { value: '25+', label: 'Products in the range' },
+      { value: '15-day', label: 'Dealer credit terms' },
+      { value: 'Dealer & Farmer', label: 'Dual pricing' },
+      { value: 'Pan-India', label: 'Dealer network' },
     ],
   },
 };

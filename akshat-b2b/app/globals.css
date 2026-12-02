@@ -4,7 +4,12 @@
 
 @layer base {
   body {
-    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  /* Display face for headings — the biggest "professionally designed" lever */
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-space), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
   ::-webkit-scrollbar {
     width: 7px;
@@ -38,6 +43,10 @@
   }
   .label {
     @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400;
+  }
+  /* Small uppercase tag above a section heading (the "designed" look) */
+  .eyebrow {
+    @apply inline-block text-xs font-black uppercase tracking-[0.18em] text-brand-700;
   }
   .card {
     @apply rounded-2xl border border-gray-100 bg-white shadow-sm;

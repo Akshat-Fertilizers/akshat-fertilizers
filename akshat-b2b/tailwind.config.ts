@@ -1,9 +1,14 @@
 import type { Config } from 'tailwindcss';
+import defaultTheme from 'tailwindcss/defaultTheme';
 
 const config: Config = {
   content: ['./pages/**/*.{js,ts,jsx,tsx,mdx}', './components/**/*.{js,ts,jsx,tsx,mdx}', './app/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-inter)', ...defaultTheme.fontFamily.sans],
+        display: ['var(--font-space)', ...defaultTheme.fontFamily.sans],
+      },
       colors: {
         brand: {
           50: '#f0fdf4',
@@ -17,6 +22,22 @@ const config: Config = {
           800: '#166534',
           900: '#14532d',
           950: '#052e16',
+        },
+        // Warm off-white page tones (premium agri feel)
+        cream: {
+          50: '#faf8f2',
+          100: '#f4efe3',
+          200: '#ece3cf',
+        },
+        // Gold / grain accent
+        gold: {
+          50: '#fbf6e9',
+          100: '#f6ecd0',
+          200: '#edd9a6',
+          500: '#d4a017',
+          600: '#c2820a',
+          700: '#a66d08',
+          800: '#855608',
         },
       },
       keyframes: {

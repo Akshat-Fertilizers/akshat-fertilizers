@@ -128,10 +128,12 @@ export interface ApiErrorBody {
 export interface LeadershipMember { name?: string; title?: string; bio?: string; photo_url?: string | null }
 export interface AgriFact { stat?: string; label?: string; source?: string }
 export interface CropGuide { crop?: string; season?: string; fertilizers?: string; notes?: string; image_url?: string | null }
+export interface StatItem { value?: string; label?: string }
 
 export interface AboutContent { heading?: string; body?: string; vision?: string; mission?: string; image_url?: string | null }
 export interface LeadershipContent { heading?: string; subheading?: string; members?: LeadershipMember[] }
 export interface AgriFactsContent { heading?: string; subheading?: string; facts?: AgriFact[] }
 export interface KnowledgeContent { heading?: string; intro?: string; crops?: CropGuide[] }
+export interface StatsContent { tagline?: string; items?: StatItem[] }
 
-export type ContentKey = 'about' | 'leadership' | 'agri_facts' | 'knowledge';
+export type ContentKey = 'about' | 'leadership' | 'agri_facts' | 'knowledge' | 'stats';

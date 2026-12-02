@@ -4,7 +4,7 @@ import { HttpError, readJson, requireArea, route, unwrap } from '@/lib/supabase-
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const KEYS = new Set(['about', 'leadership', 'agri_facts', 'knowledge']);
+const KEYS = new Set(['about', 'leadership', 'agri_facts', 'knowledge', 'stats']);
 
 /**
  * Admin-editable site content. Saves one content block (keyed JSON) via the

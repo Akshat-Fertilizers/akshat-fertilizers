@@ -1,14 +1,14 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { FileText, Leaf, Plus, Save, Sparkles, Trash2, Users } from 'lucide-react';
+import { BarChart3, FileText, Leaf, Plus, Save, Sparkles, Trash2, Users } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase';
 import { apiFetch } from '@/lib/api';
-import type { AboutContent, AgriFact, AgriFactsContent, CropGuide, KnowledgeContent, LeadershipContent, LeadershipMember } from '@/lib/types';
+import type { AboutContent, AgriFact, AgriFactsContent, CropGuide, KnowledgeContent, LeadershipContent, LeadershipMember, StatItem, StatsContent } from '@/lib/types';
 import { Alert, Spinner } from '@/components/ui';
 import { ImageInput } from '@/components/admin/ImageInput';
 
-type Sections = { about: AboutContent; leadership: LeadershipContent; agri_facts: AgriFactsContent; knowledge: KnowledgeContent };
-const EMPTY: Sections = { about: {}, leadership: {}, agri_facts: {}, knowledge: {} };
+type Sections = { about: AboutContent; leadership: LeadershipContent; agri_facts: AgriFactsContent; knowledge: KnowledgeContent; stats: StatsContent };
+const EMPTY: Sections = { about: {}, leadership: {}, agri_facts: {}, knowledge: {}, stats: {} };
 
 export function ContentTab() {
   const [c, setC] = useState<Sections>(EMPTY);
@@ -25,6 +25,7 @@ export function ContentTab() {
       leadership: (map.leadership as LeadershipContent) ?? {},
       agri_facts: (map.agri_facts as AgriFactsContent) ?? {},
       knowledge: (map.knowledge as KnowledgeContent) ?? {},
+      stats: (map.stats as StatsContent) ?? {},
     });
     setLoaded(true);
   }, []);
@@ -49,9 +50,11 @@ export function ContentTab() {
   const members = c.leadership.members ?? [];
   const facts = c.agri_facts.facts ?? [];
   const crops = c.knowledge.crops ?? [];
+  const stats = c.stats.items ?? [];
   const setMembers = (m: LeadershipMember[]) => set('leadership', { members: m });
   const setFacts = (f: AgriFact[]) => set('agri_facts', { facts: f });
   const setCrops = (cr: CropGuide[]) => set('knowledge', { crops: cr });
+  const setStats = (s: StatItem[]) => set('stats', { items: s });
 
   const SaveBtn = ({ k, label }: { k: keyof Sections; label: string }) => (
     <button className="btn-primary ml-auto" disabled={busy === k} onClick={() => save(k, label)}>{busy === k ? <Spinner /> : <Save className="h-4 w-4" />} Save</button>
@@ -64,6 +67,22 @@ export function ContentTab() {
         <p className="mt-1 text-sm text-gray-500">Edit the text and photos shown on the public website. Changes go live as soon as you save. You can upload a photo or paste an image link.</p>
       </div>
       {msg && <Alert tone={msg.tone} onClose={() => setMsg(null)}>{msg.text}</Alert>}
+
+      {/* Stats band */}
+      <section className="card space-y-3 p-5">
+        <div className="flex items-center gap-2"><BarChart3 className="h-5 w-5 text-brand-600" /><h2 className="font-black">Homepage stats band</h2><SaveBtn k="stats" label="Stats" /></div>
+        <div><label className="label">Tagline (shown above the numbers)</label><input className="input" value={c.stats.tagline ?? ''} onChange={(e) => set('stats', { tagline: e.target.value })} /></div>
+        <div className="space-y-2">
+          {stats.map((s, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-2">
+              <input className="input w-40" placeholder="Value (e.g. 25+)" value={s.value ?? ''} onChange={(e) => setStats(stats.map((x, j) => j === i ? { ...x, value: e.target.value } : x))} />
+              <input className="input min-w-0 flex-1" placeholder="Label (what it means)" value={s.label ?? ''} onChange={(e) => setStats(stats.map((x, j) => j === i ? { ...x, label: e.target.value } : x))} />
+              <button className="px-1 text-gray-300 hover:text-red-600" onClick={() => setStats(stats.filter((_, j) => j !== i))} title="Remove"><Trash2 className="h-4 w-4" /></button>
+            </div>
+          ))}
+          <button className="btn-secondary" onClick={() => setStats([...stats, { value: '', label: '' }])}><Plus className="h-4 w-4" /> Add stat</button>
+        </div>
+      </section>
 
       {/* About / Vision / Mission */}
       <section className="card space-y-3 p-5">

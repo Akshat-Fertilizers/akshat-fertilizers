@@ -5,7 +5,7 @@ import { LandingPopup } from '@/components/public/LandingPopup';
 /** Shared shell for all public-facing pages: header, footer, and the landing pop-up. */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-cream-50">
       <LandingPopup />
       <PublicHeader />
       <main className="flex-1">{children}</main>
