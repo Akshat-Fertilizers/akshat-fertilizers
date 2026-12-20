@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Leaf, Lock, LogIn, MessageCircle, Phone } from 'lucide-react';
 import { serviceClient } from '@/lib/supabase-server';
@@ -35,8 +36,8 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
 
       <div className="mt-5 grid gap-8 md:grid-cols-2">
         <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
-          <div className="relative aspect-square bg-white">
-            {p.image_url ? <img src={p.image_url} alt={p.name} className="h-full w-full object-contain p-6" /> : <div className="flex h-full items-center justify-center bg-brand-50"><Leaf className="h-20 w-20 text-brand-200" /></div>}
+          <div className="relative aspect-square overflow-hidden bg-white">
+            {p.image_url ? <Image src={p.image_url} alt={p.name} fill sizes="(max-width: 768px) 100vw, 40vw" className="object-contain p-6" /> : <div className="flex h-full items-center justify-center bg-brand-50"><Leaf className="h-20 w-20 text-brand-200" /></div>}
           </div>
         </div>
 

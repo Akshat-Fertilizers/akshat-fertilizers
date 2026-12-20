@@ -63,7 +63,13 @@ export function HeroCarousel() {
       className="relative mx-auto mt-4 max-w-[1400px] overflow-hidden rounded-[2rem] px-0 shadow-2xl shadow-brand-900/10"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); }}
+      tabIndex={0}
+      role="group"
       aria-roledescription="carousel"
+      aria-label="Akshat Fertilizers highlights"
     >
       <div className="relative h-[560px] sm:h-[600px]">
         {SLIDES.map((s, idx) => {

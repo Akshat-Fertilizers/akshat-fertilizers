@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, Building2, IndianRupee, Layers, Leaf, Lock, ShieldCheck, Sprout } from 'lucide-react';
 import { serviceClient } from '@/lib/supabase-server';
 import { getContent } from '@/lib/content';
@@ -107,7 +108,7 @@ export default async function Home() {
           {members.map((m, i) => (
             <div key={i} className="card p-6 text-center">
               {m.photo_url ? (
-                <img src={m.photo_url} alt={m.name ?? ''} className="mx-auto mb-3 h-16 w-16 rounded-2xl object-cover" />
+                <Image src={m.photo_url} alt={m.name ?? ''} width={64} height={64} className="mx-auto mb-3 h-16 w-16 rounded-2xl object-cover" />
               ) : (
                 <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white"><Building2 className="h-6 w-6" /></div>
               )}
@@ -160,7 +161,7 @@ export default async function Home() {
                     {products.filter((p) => (p.category ?? 'Other') === cat).map((p) => (
                       <article key={p.id} className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg">
                         <div className="relative aspect-square overflow-hidden bg-white">
-                          {p.image_url ? <img src={p.image_url} alt={p.name} className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105" loading="lazy" /> : <div className="flex h-full items-center justify-center bg-brand-50"><Leaf className="h-12 w-12 text-brand-200" /></div>}
+                          {p.image_url ? <Image src={p.image_url} alt={p.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-contain p-3 transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center bg-brand-50"><Leaf className="h-12 w-12 text-brand-200" /></div>}
                         </div>
                         <div className="flex flex-1 flex-col border-t border-gray-100 p-4">
                           <h4 className="text-base font-black leading-snug text-gray-900">{p.name}</h4>

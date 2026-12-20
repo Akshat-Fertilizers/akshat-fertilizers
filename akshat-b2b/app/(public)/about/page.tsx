@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Building2, Flag, Target } from 'lucide-react';
 import { getContent } from '@/lib/content';
 import type { AboutContent, LeadershipContent } from '@/lib/types';
@@ -58,7 +59,7 @@ export default async function AboutPage() {
             {members.map((m, i) => (
               <div key={i} className="card p-6 text-center">
                 {m.photo_url ? (
-                  <img src={m.photo_url} alt={m.name ?? ''} className="mx-auto mb-3 h-24 w-24 rounded-2xl object-cover" />
+                  <Image src={m.photo_url} alt={m.name ?? ''} width={96} height={96} className="mx-auto mb-3 h-24 w-24 rounded-2xl object-cover" />
                 ) : (
                   <div className="mx-auto mb-3 flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white"><Building2 className="h-8 w-8" /></div>
                 )}

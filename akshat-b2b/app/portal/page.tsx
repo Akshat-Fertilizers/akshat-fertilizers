@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { Clock, Minus, Package, Plus, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import { useProfile } from '@/lib/hooks/useProfile';
 import { supabaseBrowser } from '@/lib/supabase';
@@ -52,6 +53,13 @@ export default function PortalPage() {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    if (!gate) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setGate(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [gate]);
 
   const setQty = (id: string, qty: number) => setCart((c) => {
     const next = { ...c, [id]: Math.max(0, Math.floor(qty || 0)) };
@@ -140,7 +148,7 @@ export default function PortalPage() {
                     <article key={p.id} className="card flex flex-col p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-wide text-gray-400">{p.category}</p><h3 className="font-black leading-snug">{p.name}</h3></div>
-                        {p.image_url ? <img src={p.image_url} alt="" className="h-12 w-12 shrink-0 rounded-lg border border-gray-200 object-contain" /> : <Package className="h-5 w-5 shrink-0 text-gray-300" />}
+                        {p.image_url ? <Image src={p.image_url} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-lg border border-gray-200 object-contain" /> : <Package className="h-5 w-5 shrink-0 text-gray-300" />}
                       </div>
                       <p className="mt-2 text-lg font-black">{p.price != null ? formatINR(p.price) : '—'}<span className="text-xs font-medium text-gray-500"> / {(p.unit ?? 'unit').toLowerCase()}</span></p>
                       <div className="mt-auto flex items-center gap-2 pt-3">
@@ -216,7 +224,7 @@ export default function PortalPage() {
 
       {/* ₹50k soft-gate */}
       {gate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-sm" onClick={() => setGate(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-sm" onClick={() => setGate(false)} role="dialog" aria-modal="true" aria-label="Minimum order notice">
           <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-xl font-black text-gray-900">Minimum order is ₹50,000</h3>
             <p className="mt-2 text-sm text-gray-600">Your subtotal is <b>{formatINR(totals.subtotal)}</b>. Akshat’s standard minimum dealer order is ₹50,000. Dealer discounts apply above it:</p>

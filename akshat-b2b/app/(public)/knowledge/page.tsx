@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Leaf, Sprout } from 'lucide-react';
 import { getContent } from '@/lib/content';
 import type { AgriFactsContent, KnowledgeContent } from '@/lib/types';
@@ -48,7 +49,7 @@ export default async function KnowledgePage() {
         <div className="grid gap-5 md:grid-cols-2">
           {crops.map((cr, i) => (
             <article key={i} className="card overflow-hidden">
-              {cr.image_url && <img src={cr.image_url} alt={cr.crop ?? ''} className="h-40 w-full object-cover" />}
+              {cr.image_url && <div className="relative h-40 w-full"><Image src={cr.image_url} alt={cr.crop ?? ''} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" /></div>}
               <div className="p-5">
                 <div className="flex items-center gap-2">
                   <Sprout className="h-5 w-5 text-brand-600" />

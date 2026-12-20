@@ -10,6 +10,11 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    // Product images come from the database (arbitrary admin-supplied URLs) and
+    // Supabase Storage; allow any https host so next/image can optimise them.
+    remotePatterns: [{ protocol: 'https', hostname: '**' }],
+  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
